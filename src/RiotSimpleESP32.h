@@ -58,8 +58,15 @@ class MqttDevice {
     const unsigned long now = millis();
     if (now - lastHeartbeat_ >= 30000UL) {
       lastHeartbeat_ = now;
-      const String message = String("{\"deviceKey\":\"") + key_ + "\",\"sentAt\":\"" + isoTime() +
-          "\",\"uptimeSeconds\":" + String(now / 1000UL) + ",\"firmwareVersion\":\"" + firmware_ + "\"}";
+      StaticJsonDocument<384> heartbeat;
+      heartbeat["deviceKey"] = key_;
+      heartbeat["sentAt"] = isoTime();
+      heartbeat["uptimeSeconds"] = now / 1000UL;
+      heartbeat["firmwareVersion"] = firmware_;
+      heartbeat["wifiSsid"] = WiFi.SSID();
+      heartbeat["ipAddress"] = WiFi.localIP().toString();
+      String message;
+      serializeJson(heartbeat, message);
       mqtt_.publish(heartbeatTopic_.c_str(), message.c_str(), false);
     }
   }
@@ -309,8 +316,8 @@ class RiotSimpleESP32 {
     return defineControl(key, name, "BUTTON", handler, pin);
   }
 
-  bool defineSwitch(const char* key, const char* name, ControlHandler handler, int pin = -1) {
-    return defineControl(key, name, "SWITCH", handler, pin);
+  bool defineSwitch(const char* key, const char* name, ControlHandler handler, int pin = -1, const char* onLabel = "On", const char* offLabel = "Off") {
+    return defineControl(key, name, "SWITCH", handler, pin, 0, 0, 0, onLabel, offLabel);
   }
 
   bool defineSlider(const char* key, const char* name, double minValue, double maxValue, double step, ControlHandler handler, int pin = -1) {
@@ -356,7 +363,7 @@ class RiotSimpleESP32 {
   PubSubClient mqtt_;
   riot_detail::MqttDevice device_;
   struct ManifestStream { String key; String name; String dataType; String unit; String description; } streams_[50];
-  struct ManifestControl { String key; String name; String type; int pin = -1; double min = 0; double max = 0; double step = 0; } controls_[50];
+  struct ManifestControl { String key; String name; String type; String onLabel; String offLabel; int pin = -1; double min = 0; double max = 0; double step = 0; } controls_[50];
   const char* deviceKey_;
   const char* firmwareVersion_;
   const char* wifiSsid_ = nullptr;
@@ -417,13 +424,17 @@ class RiotSimpleESP32 {
     return dataType && (strcmp(dataType, "NUMBER") == 0 || strcmp(dataType, "INTEGER") == 0 || strcmp(dataType, "BOOLEAN") == 0 || strcmp(dataType, "STRING") == 0);
   }
 
-  bool defineControl(const char* key, const char* name, const char* type, ControlHandler handler, int pin, double minValue = 0, double maxValue = 0, double step = 0) {
-    if (!validKey(key, 48) || !name || !name[0] || strlen(name) > 100 || (pin < -1 || pin > 48) || !device_.onControl(key, handler)) return false;
+  bool defineControl(const char* key, const char* name, const char* type, ControlHandler handler, int pin, double minValue = 0, double maxValue = 0, double step = 0, const char* onLabel = nullptr, const char* offLabel = nullptr) {
+    if (!validKey(key, 48) || !name || !name[0] || strlen(name) > 100 || (pin < -1 || pin > 48)) return false;
+    if (strcmp(type, "SWITCH") == 0 && ((!onLabel || !onLabel[0] || strlen(onLabel) > 24) || (!offLabel || !offLabel[0] || strlen(offLabel) > 24))) return false;
+    if (!device_.onControl(key, handler)) return false;
     for (auto& control : controls_) {
       if (control.key == key || control.key.length() == 0) {
         control.key = key;
         control.name = name;
         control.type = type;
+        control.onLabel = onLabel ? onLabel : "";
+        control.offLabel = offLabel ? offLabel : "";
         control.pin = pin;
         control.min = minValue;
         control.max = maxValue;
@@ -455,6 +466,7 @@ class RiotSimpleESP32 {
       row["key"] = control.key;
       row["name"] = control.name;
       row["type"] = control.type;
+      if (control.type == "SWITCH") { row["onLabel"] = control.onLabel; row["offLabel"] = control.offLabel; }
       if (control.pin >= 0) row["pin"] = control.pin;
       if (control.type == "SLIDER") {
         row["min"] = control.min;

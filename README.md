@@ -2,7 +2,7 @@
 
 Arduino library for connecting ESP32 projects to the LI Blocks RIOT IoT platform.
 
-The standalone Arduino library is distributed separately from the RIOT application. Search for **RiotSimpleESP32** in the Arduino IDE Library Manager after the registry update is available. You can also install this repository as a ZIP library.
+The standalone Arduino library is distributed separately from the RIOT application. Arduino has accepted this repository into its Library Manager registry; its index may take up to 24 hours to refresh. Then search for **RiotSimpleESP32** in Arduino IDE's Library Manager. Release `v0.1.1` has the lint-clean package name matching `RiotSimpleESP32.h`. You can also install this repository as a ZIP library.
 
 ## Requirements
 
@@ -50,7 +50,9 @@ See `examples/` for a basic connection and a dashboard demo. The dashboard demo 
 - `addDatastream(key, name, type, unit, description)` declares a RIOT stream (`NUMBER`, `INTEGER`, `BOOLEAN`, or `STRING`).
 - `enableDefaultUptimeTelemetry()` declares and publishes the default uptime stream.
 - `enableOnboardLed(pin = 2, activeHigh = true)` declares the default LED control and Boolean state stream.
-- `defineButton(key, name, callback, pin = -1)`, `defineSwitch(...)`, and `defineSlider(key, name, min, max, step, callback, pin = -1)` declare device controls.
+- `defineButton(key, name, callback, pin = -1)` declares a momentary event that sends one `true` command per press, with no retained on/off state.
+- `defineSwitch(key, name, callback, pin = -1, onLabel = "On", offLabel = "Off")` declares a Boolean toggle. Optional labels are displayed in RIOT while device commands remain `true`/`false`.
+- `defineSlider(key, name, min, max, step, callback, pin = -1)` declares a bounded numeric control.
 - `onControl(key, callback)` binds a callback to an existing control.
 - `virtualWrite(key, value)` publishes integer, numeric, Boolean, or string telemetry.
 - `virtualWriteJson(key, jsonScalar)` publishes a JSON scalar value.
