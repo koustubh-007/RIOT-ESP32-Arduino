@@ -50,7 +50,7 @@ See `examples/` for a basic connection and a dashboard demo. The dashboard demo 
 - `addDatastream(key, name, type, unit, description)` declares a RIOT stream (`NUMBER`, `INTEGER`, `BOOLEAN`, or `STRING`).
 - `enableDefaultUptimeTelemetry()` declares and publishes the default uptime stream.
 - `enableOnboardLed(pin = 2, activeHigh = true)` declares the default LED control and Boolean state stream.
-- `defineButton(key, name, callback, pin = -1)` declares a momentary event that sends one `true` command per press, with no retained on/off state.
+- `defineButton(key, name, callback, pin = -1, buttonLabel = "Trigger")` declares a momentary event that sends one `true` command per press, with no retained on/off state. Its optional label appears in RIOT.
 - `defineSwitch(key, name, callback, pin = -1, onLabel = "On", offLabel = "Off")` declares a Boolean toggle. Optional labels are displayed in RIOT while device commands remain `true`/`false`.
 - `defineSlider(key, name, min, max, step, callback, pin = -1)` declares a bounded numeric control.
 - `onControl(key, callback)` binds a callback to an existing control.
