@@ -2,7 +2,7 @@
 
 Arduino library for connecting ESP32 projects to the LI Blocks RIOT IoT platform.
 
-The standalone Arduino library is distributed separately from the RIOT application. Arduino has accepted this repository into its Library Manager registry; its index may take up to 24 hours to refresh. Then search for **RiotSimpleESP32** in Arduino IDE's Library Manager. Release `v0.1.1` has the lint-clean package name matching `RiotSimpleESP32.h`. You can also install this repository as a ZIP library.
+The standalone Arduino library is distributed separately from the RIOT application. Search for **RIOT ESP32 Client** in Arduino IDE's Library Manager. Use `#include <RIOT_ESP32_Client.h>` for new sketches. Existing sketches can continue using `#include <RiotSimpleESP32.h>`.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ The standalone Arduino library is distributed separately from the RIOT applicati
 ## Basic usage
 
 ```cpp
-#include <RiotSimpleESP32.h>
+#include <RIOT_ESP32_Client.h>
 
 const char* WIFI_SSID = "YOUR_WIFI_SSID";
 const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
