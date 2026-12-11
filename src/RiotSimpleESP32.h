@@ -322,6 +322,8 @@ class RiotSimpleESP32 {
 
   bool defineSlider(const char* key, const char* name, double minValue, double maxValue, double step, ControlHandler handler, int pin = -1) {
     if (!isfinite(minValue) || !isfinite(maxValue) || !isfinite(step) || minValue >= maxValue || step <= 0 || step > maxValue - minValue) return false;
+    const double increments = (maxValue - minValue) / step;
+    if (fabs(increments - round(increments)) > 1e-8) return false;
     return defineControl(key, name, "SLIDER", handler, pin, minValue, maxValue, step);
   }
 
